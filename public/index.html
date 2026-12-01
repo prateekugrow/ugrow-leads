@@ -1,61 +1,87 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ugrow outreach and follow-ups</title>
-<style>
-:root{--bg:#fff;--fg:#0a0a0a;--mut:#6b6b6b;--line:#e3e3e1;--paper:#f5f5f4;--wa:#128c4a}
-@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#f2f2f2;--mut:#a0a0a0;--line:#2c2c2c;--paper:#1b1b1b;--wa:#25a55f}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg)}
-header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 14px;z-index:2}
-h1{font-size:17px;margin:0 0 8px}.bar{display:flex;gap:8px;flex-wrap:wrap}
-select,input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--fg);min-width:0}
-input{flex:1 1 160px}.count{color:var(--mut);font-size:13px;margin-top:6px}
-.note{color:var(--mut);font-size:13px;padding:10px 14px;border-bottom:1px solid var(--line)}
-ul{list-style:none;margin:0;padding:0}li{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
-li.done{opacity:.5}.info{flex:1;min-width:0}.nm{font-weight:600;overflow-wrap:anywhere}.sub{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex-shrink:0;width:190px}
-@media (max-width:480px){li{flex-direction:column;align-items:stretch}.btns{width:100%;grid-template-columns:repeat(4,1fr)}a.b,span.b{padding:9px 4px;font-size:13px}}
-span.b{display:inline-block;padding:9px 12px;border-radius:8px;font-size:14px;text-align:center;border:1px dashed var(--line);color:var(--mut);opacity:.6}
-a.b{display:inline-block;text-decoration:none;padding:9px 12px;border-radius:8px;font-weight:600;font-size:14px;text-align:center}
-a.wa{background:var(--wa);color:#fff}a.o{border:1px solid var(--fg);color:var(--fg)}
-button.more{display:block;margin:16px auto 40px;padding:10px 18px;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--fg)}
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="shell">
 
-.trk{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.trk select,.trk input{padding:6px 8px;font-size:13px}.trk input{flex:1 1 140px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tools button{font:inherit;font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--fg)}
-#msg{font-size:13px;color:var(--mut);align-self:center}
-.tabs{display:flex;gap:8px;margin-bottom:10px}.tab{flex:1;font:inherit;font-weight:600;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--mut)}.tab.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-span.b.wa0{border-style:dashed}
-.st{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin-top:6px;border:1px solid var(--line);color:var(--mut)}
-.st.due{background:#b45309;color:#fff;border-color:#b45309}.st.replied{background:var(--wa);color:#fff;border-color:var(--wa)}.st.closed{opacity:.7}
-a.wa.sent{background:transparent;color:var(--mut);border:1px dashed var(--line);opacity:.55;filter:blur(.6px)}
-.undo{font:inherit;font-size:12px;border:0;background:none;color:var(--mut);text-decoration:underline;padding:0;margin-left:8px;cursor:pointer}
-li.done{opacity:1}
-.pages{display:flex;gap:8px;margin-bottom:8px}.pg{flex:1;font:inherit;font-weight:700;padding:11px;border-radius:8px;border:2px solid var(--fg);background:var(--bg);color:var(--fg)}.pg.on{background:var(--fg);color:var(--bg)}
-.st.act{background:#b45309;color:#fff;border-color:#b45309}
-details{margin-top:8px;font-size:13px}details summary{cursor:pointer;color:var(--mut)}
-.tp{display:grid;gap:8px;margin-top:8px;max-height:50vh;overflow:auto}.tp label{display:grid;gap:3px;color:var(--mut)}.tp textarea{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--fg);min-height:54px;width:100%}
-.trk input[type=date]{flex:0 1 150px}
-.pg.alert{background:#b45309;border-color:#b45309;color:#fff}li.hd{font-weight:700;font-size:13px;background:var(--paper);padding:8px 14px;display:block}.sch{font-size:13px;margin-top:6px}.count{margin:0 0 8px;font-size:14px;color:var(--fg)}
-.tm{font-size:12px;color:var(--mut);margin-top:4px}.tm.ok{color:var(--wa);font-weight:600}.bt{display:grid;gap:4px;margin-top:8px;color:var(--fg)}
-.team{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}.team button{font:inherit;font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--fg)}.team select,.team input{font-size:13px;padding:7px 8px}.team #an{flex:0 0 70px}.team #code{flex:1 1 150px}.live{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:8px}.dot{width:9px;height:9px;border-radius:50%;background:#999;flex-shrink:0}.dot.on{background:var(--wa)}.dot.off{background:#b45309}#clock{margin-left:auto;font-variant-numeric:tabular-nums}.by{font-size:12px;color:var(--mut);margin-top:4px}</style></head><body>
-<header><div class="live"><span class="dot" id="dot"></span><span id="sync">Connecting…</span><span id="clock"></span></div>
-<div class="pages"><button type="button" class="pg on" id="pg-out">1. Outreach</button><button type="button" class="pg" id="pg-fu">2. Follow-ups</button></div>
-<div class="count" id="count"></div>
-<div id="fuctl" class="team" style="display:none"><label for="fdate">Show follow-ups for</label><input id="fdate" type="date" aria-label="Date"><button id="ftoday" type="button">Today</button></div>
-<div id="outctl"><div class="tabs"><button type="button" class="tab on" id="tab-re">Real estate</button><button type="button" class="tab" id="tab-os">Other services</button></div>
-<div class="bar"><select id="stage" aria-label="Stage"></select>
-<select id="cat" aria-label="Group"></select>
-<select id="country" aria-label="Country"><option value="">All countries</option></select>
-<select id="type" aria-label="Number type"><option value="">All numbers</option><option value="Mobile">Mobiles only</option></select>
-<select id="has" aria-label="Channel"><option value="">Any channel</option><option value="ig">Has Instagram</option><option value="em">Has email</option><option value="li">Has LinkedIn</option></select>
-<select id="gt" aria-label="Time"><option value="">Any time</option><option value="1">Good time to message now</option></select>
-<select id="fa" aria-label="Assigned to"><option value="">Anyone</option><option value="-">Not assigned</option><option>Prateek</option><option>Muskan</option><option>Yashi</option></select>
-<input id="q" type="search" placeholder="Search name, company, city or notes" aria-label="Search"></div>
-<div class="tools"><select id="gap" aria-label="Outreach gap"><option value="2">Outreach gap: 2 days</option><option value="3" selected>Outreach gap: 3 days</option><option value="4">Outreach gap: 4 days</option><option value="5">Outreach gap: 5 days</option></select><button id="exp" type="button">Download my entries (CSV)</button><span id="msg"></span></div>
-<div class="team"><select id="me" aria-label="Viewing as"><option value="">Manager view (all leads)</option><option value="Prateek">I am Prateek</option><option value="Muskan">I am Muskan</option><option value="Yashi">I am Yashi</option></select>
-<span id="mgr" class="team" style="margin:0"><input id="an" type="number" min="1" max="500" value="30" aria-label="How many"><select id="ap" aria-label="Person"><option>Prateek</option><option>Muskan</option><option>Yashi</option></select><button id="asgn" type="button">Assign next unassigned</button><button id="cpa" type="button">Copy assignment code</button></span>
-<button id="cpp" type="button" title="Only needed to move old entries from the offline file">Copy my progress code</button><input id="code" type="text" placeholder="Paste a code here" aria-label="Code"><button id="load" type="button">Load code</button></div>
-<details id="bt"><summary>Best time to message each country</summary><div id="btx"></div></details>
-<details id="tpl"><summary>Edit message texts ({name} = first name, {business} = their business, {me} = your name)</summary><div class="tp" id="tp"></div></details></div></header>
-<div class="note" id="note"></div>
-<ul id="list"></ul><button class="more" id="more" hidden>Show more</button>
-<script src="app.js"></script></body></html>
+<aside class="side" id="side" aria-label="Filters and tools">
+ <div class="brand"><span class="logo" aria-hidden="true">U</span><span>Ugrow leads</span><button type="button" class="x" id="sideclose" aria-label="Close panel">✕</button></div>
+
+ <section class="blk">
+  <label class="lbl" for="me">Viewing as</label>
+  <select id="me"><option value="">Manager (all leads)</option><option value="Prateek">Prateek</option><option value="Muskan">Muskan</option><option value="Yashi">Yashi</option></select>
+ </section>
+
+ <section class="blk out-only">
+  <h2>Filters</h2>
+  <div class="fgrid">
+   <select id="stage" aria-label="Stage"></select>
+   <select id="cat" aria-label="Group"></select>
+   <select id="country" aria-label="Country"><option value="">All countries</option></select>
+   <select id="type" aria-label="Number type"><option value="">All numbers</option><option value="Mobile">Mobiles only</option></select>
+   <select id="has" aria-label="Channel"><option value="">Any channel</option><option value="ig">Has Instagram</option><option value="em">Has email</option><option value="li">Has LinkedIn</option></select>
+   <select id="gt" aria-label="Time"><option value="">Any time</option><option value="1">Good time to message now</option></select>
+   <select id="fa" aria-label="Assigned to"><option value="">Assigned to anyone</option><option value="-">Not assigned</option><option>Prateek</option><option>Muskan</option><option>Yashi</option></select>
+  </div>
+  <button type="button" class="link" id="clearf">Clear filters</button>
+ </section>
+
+ <section class="blk out-only" id="mgr">
+  <h2>Hand out leads</h2>
+  <p class="hint" id="asgcount"></p>
+  <div class="row3"><input id="an" type="number" min="1" max="500" value="30" aria-label="How many leads"><select id="ap" aria-label="Give to"><option>Prateek</option><option>Muskan</option><option>Yashi</option></select></div>
+  <button id="asgn" type="button" class="btn">Assign next unassigned</button>
+  <p class="hint">Takes leads from the current filters that nobody has yet.</p>
+ </section>
+
+ <section class="blk out-only">
+  <h2>Settings</h2>
+  <label class="lbl" for="gap">Days between outreach messages</label>
+  <select id="gap"><option value="2">2 days</option><option value="3" selected>3 days</option><option value="4">4 days</option><option value="5">5 days</option></select>
+  <button id="exp" type="button" class="btn ghost">Download entries (CSV)</button>
+ </section>
+
+ <details class="blk fold out-only" id="tpl"><summary>Message texts</summary>
+  <p class="hint">{name} = first name, {business} = their business, {me} = your name. Saved on this device.</p>
+  <div class="tp" id="tp"></div>
+ </details>
+
+ <details class="blk fold" id="bt"><summary>Best time to message each country</summary><div id="btx"></div></details>
+
+ <details class="blk fold out-only"><summary>Old codes (from the offline file)</summary>
+  <p class="hint">Only needed to move entries out of the old HTML file. Everything here is already shared live.</p>
+  <div class="codes"><button id="cpa" type="button" class="btn ghost">Copy assignment code</button><button id="cpp" type="button" class="btn ghost">Copy my progress code</button></div>
+  <input id="code" type="text" placeholder="Paste a code" aria-label="Code"><button id="load" type="button" class="btn">Load code</button>
+ </details>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main class="main">
+ <header class="top">
+  <div class="topl">
+   <button type="button" class="menu" id="sideopen" aria-label="Open filters and tools">☰</button>
+   <nav class="pages" aria-label="Page"><button type="button" class="pg on" id="pg-out">Outreach</button><button type="button" class="pg" id="pg-fu">Follow-ups</button></nav>
+  </div>
+  <div class="live"><span class="dot" id="dot"></span><span id="sync">Connecting…</span></div>
+  <div class="clock" id="clock"></div>
+ </header>
+
+ <div class="bar out-only">
+  <div class="tabs" role="tablist"><button type="button" class="tab on" id="tab-re">Real estate</button><button type="button" class="tab" id="tab-os">Other services</button></div>
+  <input id="q" type="search" placeholder="Search name, company, city or notes" aria-label="Search">
+ </div>
+ <div class="bar fu-only" id="fuctl"><label for="fdate">Show follow-ups due on</label><input id="fdate" type="date"><button id="ftoday" type="button" class="btn ghost">Today</button></div>
+
+ <div class="chips" id="count"></div>
+ <details class="help"><summary>How this page works</summary><p id="note"></p></details>
+
+ <ul id="list"></ul><button class="more" id="more" hidden>Show more leads</button>
+</main>
+</div>
+<div id="msg" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>

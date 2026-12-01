@@ -96,14 +96,15 @@ function filt(){const c=$('country').value,t=$('type').value,hs=$('has').value,f
   if(gt){const th=their(l);if(!th||!th.good)return false}
   return (!sg||s===sg)&&(!ct||(ct==='__ind'?l.ind===1:ct==='__gen'?l.ind!==1:l.cat===ct))&&(!c||l.c===c)&&(!t||l.t===t)&&(!hs||l[hs])&&(ME||!fa||(fa==='-'?!k.a:k.a===fa))&&(!q||(l.nm+' '+l.co+' '+l.ci+' '+(k.n||'')).toLowerCase().includes(q))})}
 function opts(list,val,blank){return '<option value="">'+blank+'</option>'+list.map(o=>{const v=Array.isArray(o)?o[0]:o,tx=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(v===val?' selected':'')+'>'+esc(tx)+'</option>'}).join('')}
+function chip(n,label,stage,cls){const on=stage!=null&&$('stage').value===stage;return '<button type="button" class="chip'+(cls?' '+cls:'')+(on?' on':'')+'"'+(stage!=null?' data-stage="'+stage+'"':'')+'><b>'+n+'</b>'+esc(label)+'</button>'}
 function stats(n){const dc=dueCount();
- $('pg-fu').textContent='2. Follow-ups'+(dc?' ('+dc+' to send today)':'');$('pg-fu').className='pg'+(page==='fu'?' on':'')+(dc&&page!=='fu'?' alert':'');
+ $('pg-fu').textContent='Follow-ups'+(dc?' ('+dc+' due)':'');$('pg-fu').className='pg'+(page==='fu'?' on':'')+(dc&&page!=='fu'?' alert':'');
  if(page==='fu'){const c={due:0,nb:0,bk:0,closed:0};leads.forEach(l=>{const k=T(l);if(k.r==='2'&&(!ME||k.a===ME))c[finfo(k).s]++});
-  $('count').textContent=(c.due?(VIEW?wd(VIEW)+' '+nice(VIEW):'Today')+': '+c.due+' follow-up'+(c.due>1?'s':'')+' to send':'Nothing to send '+(VIEW?'on '+wd(VIEW)+' '+nice(VIEW):'today'))+' · Coming up '+c.nb+' · Meeting booked '+c.bk+' · Closed '+c.closed;return}
+  $('count').innerHTML='<span class="chip plain"><b>'+(VIEW?wd(VIEW)+' '+nice(VIEW):'Today')+'</b></span>'+chip(c.due,'to send',null,c.due?'hot':'')+chip(c.nb,'coming up')+chip(c.bk,'meeting booked')+chip(c.closed,'closed');
+  $('count').querySelectorAll('.chip').forEach(x=>x.classList.add('plain'));return}
  const L=leads.filter(l=>l.g===tab&&(!ME||T(l).a===ME));const c={new:0,act:0,waiting:0,moved:0,closed:0};L.forEach(l=>c[stg(T(l))]++);
- let tx=n+' shown · Not contacted '+c.new+' · Action needed '+c.act+' · Waiting '+c.waiting+' · Moved to follow-ups '+c.moved+' · Closed '+c.closed;
- if(!ME)tx+=' · Assigned: '+TEAM.map(p=>p+' '+leads.filter(l=>l.g===tab&&T(l).a===p).length).join(', ');
- $('count').textContent=tx}
+ $('count').innerHTML=chip(n,'shown','')+chip(c.act,'action needed','act',c.act?'hot':'')+chip(c.new,'not contacted','new')+chip(c.waiting,'waiting','waiting')+chip(c.moved,'in follow-ups','moved')+chip(c.closed,'closed','closed');
+ $('asgcount').textContent='Assigned so far: '+TEAM.map(p=>p+' '+leads.filter(l=>l.g===tab&&T(l).a===p).length).join(', ')+'. Not assigned: '+leads.filter(l=>l.g===tab&&!T(l).a).length+'.'}
 const asg=k=>ME?'':'<select data-k="a" aria-label="Assigned to">'+opts(TEAM,k.a,'Assigned to')+'</select>';
 
 const ZN={NY:'America/New_York',CH:'America/Chicago',LA:'America/Los_Angeles',TO:'America/Toronto',VA:'America/Vancouver',ED:'America/Edmonton',WI:'America/Winnipeg',RE:'America/Regina'};
@@ -134,18 +135,21 @@ function bestTimes(){const my=-new Date().getTimezoneOffset();const rows=[['UAE'
  let out='<div class="bt"><div><b>When to message, shown in your own clock time.</b> Their good hours are 10 am to 12:30 pm and 4 pm to 7 pm, Monday to Friday.</div>';
  rows.forEach(r=>{try{const d=my-zoff(r[1]);out+='<div>'+esc(r[0])+': <b>'+fmt12(600+d)+' to '+fmt12(750+d)+'</b> and <b>'+fmt12(960+d)+' to '+fmt12(1140+d)+'</b></div>'}catch(e){}});
  return out+'</div>'}
-function tmHtml(th){return 'Their time now: '+esc(th.txt)+(th.good?' · good time to message':' · outside good hours')}
-function byHtml(k){return k.at?'Last update'+(k.by?' by '+esc(k.by):'')+' · '+ago(k.at):''}
+function tmHtml(th){return 'Their time '+esc(th.txt)+(th.good?', good time to message':', outside good hours')}
+function byHtml(k){return k.at?'Updated '+ago(k.at)+(k.by?' by '+esc(k.by):''):''}
 
 function row(l){const th=their(l);const k=T(l),o=info(k),has=page==='fu'?(k.f||[]).length>0&&k.mt!=='B':((k.m||[]).length+(k.i||[]).length)>0;
- const wa=l.wa?'<a class="b wa'+(o.fade?' sent':'')+'" target="_blank" rel="noopener" data-arr="'+(page==='fu'&&VIEW?'':o.arr)+'" href="'+esc(link(l,o.key))+'">'+esc(o.b)+'</a>':'<span class="b">WhatsApp</span>';
+ const wa=l.wa?'<a class="b wa'+(o.fade?' sent':'')+'" target="_blank" rel="noopener" data-arr="'+(page==='fu'&&VIEW?'':o.arr)+'" href="'+esc(link(l,o.key))+'">'+esc(o.b)+'</a>':'<span class="b wa">No WhatsApp</span>';
  const ctl=page==='out'
   ?asg(k)+'<select data-k="r" aria-label="Reply">'+opts([['1','1st reply (to name)'],['2','2nd reply (interested)']],k.r,'No reply yet')+'</select><input data-k="n" type="text" placeholder="Notes" aria-label="Notes" value="'+esc(k.n)+'">'
   :'<select data-k="mt" aria-label="Meeting">'+opts([['B','Meeting booked'],['O','Back to outreach']],k.mt,'Meeting not booked')+'</select><input data-k="n" type="text" placeholder="Notes" aria-label="Notes" value="'+esc(k.n)+'">';
- const z=zone(l);
- return '<li data-wa="'+esc(K(l))+'"><div class="info"><div class="nm">'+l.n+'. '+esc(l.nm||l.co)+'</div><div class="sub">'+esc(l.nm?l.co:'')+(l.nm&&l.co?' · ':'')+esc(l.ci)+(l.ci?', ':'')+esc(l.c)+(tab==='os'?' · '+esc(l.cat):'')+(l.wa?' · +'+l.wa:'')+' · '+esc(l.t)+(l.em?' · '+esc(l.em):'')+(page==='fu'&&!ME&&k.a?' · '+esc(k.a):'')+'</div>'+(th?'<div class="tm'+(th.good?' ok':'')+'" data-z="'+esc(z)+'">'+tmHtml(th)+'</div>':'')+(page==='fu'&&k.mt!=='B'?'<div class="sch">Follow-up days: '+esc(sched(k))+'</div>':'')
- +'<div><span class="st '+o.c+'">'+esc(o.t)+'</span>'+(has?'<button type="button" class="undo" data-undo="1">Undo last sent</button>':'')+'</div>'
- +'<div class="by" data-at="'+(k.at||'')+'">'+byHtml(k)+'</div><div class="trk">'+ctl+'</div></div>'
+ const z=zone(l),sp=t=>t?'<span>'+esc(t)+'</span>':'';
+ return '<li data-wa="'+esc(K(l))+'"><div class="info">'
+ +'<div class="head"><div class="nm"><span class="no">'+l.n+'</span>'+esc(l.nm||l.co)+'</div><span class="st '+o.c+'">'+esc(o.t)+'</span></div>'
+ +'<div class="sub">'+sp(l.nm?l.co:'')+sp([l.ci,l.c].filter(Boolean).join(', '))+(tab==='os'||page==='fu'?sp(l.cat):'')+sp(l.wa?'+'+l.wa+(l.t&&l.t!=='Mobile'?' ('+l.t+')':''):l.t)+sp(l.em)+(page==='fu'&&!ME&&k.a?sp('Assigned to '+k.a):'')+'</div>'
+ +'<div class="meta">'+(th?'<span class="tm'+(th.good?' ok':'')+'" data-z="'+esc(z)+'">'+tmHtml(th)+'</span>':'')+'<span class="by" data-at="'+(k.at||'')+'">'+byHtml(k)+'</span>'+(has?'<button type="button" class="undo" data-undo="1">Undo last sent</button>':'')+'</div>'
+ +(page==='fu'&&k.mt!=='B'?'<div class="sch">Follow-up days: '+esc(sched(k))+'</div>':'')
+ +'<div class="trk">'+ctl+'</div></div>'
  +'<div class="btns">'+wa
  +(l.ig?'<a class="b o" target="_blank" rel="noopener" href="https://www.instagram.com/'+esc(l.ig)+'">Instagram</a>':'<span class="b">Instagram</span>')
  +(l.em?'<a class="b o" href="mailto:'+esc(l.em)+'">Email</a>':'<span class="b">Email</span>')
@@ -154,8 +158,8 @@ function render(){SYNC.dirtyRender=false;
  if(page==='fu'){const f=leads.filter(l=>{const k=T(l);return k.r==='2'&&(!ME||k.a===ME)}).map(l=>({l:l,o:finfo(T(l))}));
   const sec=[['due',VIEW?'To send on '+wd(VIEW)+' '+nice(VIEW):'Send today'],['nb','Coming up'],['bk','Meeting booked'],['closed','Closed, no meeting']];let html='';
   sec.forEach(x=>{const g=f.filter(y=>y.o.s===x[0]).sort((p,q)=>p.o.due<q.o.due?-1:p.o.due>q.o.due?1:0);if(g.length)html+='<li class="hd">'+x[1]+' ('+g.length+')</li>'+g.map(y=>row(y.l)).join('')});
-  stats(f.length);$('list').innerHTML=html||'<li><div class="info"><div class="sub">No follow-ups yet. A lead comes here when its reply is set to "2nd reply (interested)" on the Outreach page.</div></div></li>';$('more').hidden=true;return}
- const f=filt();stats(f.length);$('list').innerHTML=f.length?f.slice(0,shown).map(row).join(''):'<li><div class="info"><div class="sub">'+(ME?'No leads here for '+ME+'. Ask your manager to assign leads to you, or change the filters.':'No leads match these filters.')+'</div></div></li>';$('more').hidden=f.length<=shown}
+  stats(f.length);$('list').innerHTML=html||'<li class="empty">No follow-ups yet. A lead comes here when its reply is set to “2nd reply (interested)” on the Outreach page.</li>';$('more').hidden=true;return}
+ const f=filt();stats(f.length);$('list').innerHTML=f.length?f.slice(0,shown).map(row).join(''):'<li class="empty">'+(ME?'No leads here for '+ME+'. Ask your manager to assign leads to you, or clear the filters.':'No leads match these filters. Clear the filters to see all leads.')+'</li>';$('more').hidden=f.length<=shown}
 function stamp(k){k.by=ME||'Manager';k.at=Date.now()+SYNC.skew;return k}
 function isEmpty(k){return !Object.keys(k).some(x=>x!=='by'&&x!=='at')}
 function put(wa,k,delay){Object.keys(k).forEach(x=>{if(k[x]===''||k[x]==null||(Array.isArray(k[x])&&!k[x].length))delete k[x]});
@@ -177,10 +181,10 @@ function csv(sep){const q=v=>{v=String(v==null?'':v);return sep===','?'"'+v.repl
  const rows=leads.filter(l=>track[K(l)]).map(l=>{const k=T(l),m=k.m||[];page='out';const o=oinfo(k).t;page='fu';const fu=k.r==='2'?finfo(k).t:'';
   return [l.n,l.cat,l.nm||l.co,l.co,l.c,l.wa?'+'+l.wa:'',k.a,o,m.length,m[0]||'',k.r==='1'?'1st reply':k.r==='2'?'2nd reply (interested)':'',fu,(k.f||[]).length,k.mt==='B'?'Yes':'',k.n,k.by||'',k.at?new Date(k.at).toLocaleString():''].map(q).join(sep)});page=keep;
  return {n:rows.length,text:['No.','Category','Name','Company','Country','WhatsApp','Assigned to','Outreach stage','Outreach messages sent','First message date','Reply','Follow-up stage','Follow-ups sent','Meeting booked','Notes','Last updated by','Last updated at'].map(q).join(sep)+'\n'+rows.join('\n')}}
-$('exp').addEventListener('click',()=>{const c=csv(',');if(!c.n){$('msg').textContent='Nothing filled in yet.';return}
- try{const u=URL.createObjectURL(new Blob(['﻿'+c.text],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download='ugrow_outreach_entries.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('msg').textContent=c.n+' entries downloaded.'}
- catch(e){$('msg').textContent='Download did not work here.'}});
-function say(t){$('msg').textContent=t}
+$('exp').addEventListener('click',()=>{const c=csv(',');if(!c.n){say('Nothing filled in yet.');return}
+ try{const u=URL.createObjectURL(new Blob(['﻿'+c.text],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download='ugrow_outreach_entries.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);say(c.n+' entries downloaded.')}
+ catch(e){say('Download did not work here.')}});
+let sayT=null;function say(t){$('msg').textContent=t;clearTimeout(sayT);sayT=setTimeout(()=>{$('msg').textContent=''},5000)}
 function copy(text,ok){$('code').value=text;try{navigator.clipboard.writeText(text).then(()=>say(ok),()=>say('Copy was blocked. The code is in the box: select it and copy.'))}catch(e){say('Copy was blocked. The code is in the box: select it and copy.')}}
 function ranges(a){a=a.slice().sort((x,y)=>x-y);const out=[];for(let i=0;i<a.length;i++){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;out.push(i===j?String(a[i]):a[i]+'-'+a[j]);i=j}return out.join(',')}
 function applyMe(){$('mgr').hidden=!!ME;$('mgr').style.display=ME?'none':'';$('fa').hidden=!!ME;$('fa').style.display=ME?'none':''}
@@ -205,7 +209,7 @@ $('ftoday').addEventListener('click',()=>{VIEW='';$('fdate').value=today();rende
 const SO={out:[['new','Not contacted'],['act','Action needed today'],['waiting','Waiting for reply'],['moved','Moved to follow-ups'],['closed','Closed, no reply']],fu:[['due','Due today'],['nb','No meeting yet'],['bk','Meeting booked'],['closed','Closed']]};
 const NOTE={out:'Outreach page. Tap WhatsApp to send message 1 (the text is already typed in the chat). The button fades until the next message is due. When they answer the opener, set "1st reply" and send the intro. When they answer the intro, set "2nd reply (interested)" and the lead moves to the Follow-ups page. Everything you do is saved for the whole team and shows up on everyone\'s screen within a few seconds.',
  fu:'Leads who showed interest. Each gets 4 follow-ups over 15 days (day 3, 7, 11 and 15). Whatever is due shows under Send today. Tap the button, send, done. Change the date at the top to see who is due on another day. For each lead choose Meeting not booked, Meeting booked or Back to outreach.'};
-function setPage(p){page=p;shown=100;$('pg-out').className='pg'+(p==='out'?' on':'');$('outctl').style.display=p==='out'?'':'none';$('fuctl').style.display=p==='fu'?'':'none';if(p!=='fu'){VIEW=''}$('fdate').value=vday();
+function setPage(p){page=p;shown=100;$('pg-out').className='pg'+(p==='out'?' on':'');document.querySelectorAll('.out-only').forEach(e=>{e.hidden=p!=='out'});document.querySelectorAll('.fu-only').forEach(e=>{e.hidden=p!=='fu'});if(p!=='fu'){VIEW=''}$('fdate').value=vday();
  $('stage').innerHTML='<option value="">'+(p==='out'?'All open leads':'All follow-ups')+'</option>'+SO[p].map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('');$('stage').value='';$('note').textContent=NOTE[p];render()}
 function setTab(g){tab=g;shown=100;$('tab-re').className='tab'+(g==='re'?' on':'');$('tab-os').className='tab'+(g==='os'?' on':'');
  const L=leads.filter(l=>l.g===g);
@@ -229,13 +233,20 @@ function tick(){const now=new Date();
  if(min!==lastMin){const first=lastMin<0;lastMin=min;if(!first){$('btx').innerHTML=bestTimes();
   if(today()!==lastDay){lastDay=today();if(!VIEW)$('fdate').value=today();softRender()}else if($('gt').value)softRender()}}}
 
+/* ---------- layout wiring ---------- */
+$('count').addEventListener('click',e=>{const c=e.target.closest('.chip[data-stage]');if(!c||page!=='out')return;const v=c.dataset.stage;$('stage').value=$('stage').value===v?'':v;shown=100;render()});
+$('clearf').addEventListener('click',()=>{['stage','cat','country','type','has','gt','fa'].forEach(i=>{$(i).value=''});$('q').value='';shown=100;render()});
+function side(open){document.body.classList.toggle('open',open)}
+$('sideopen').addEventListener('click',()=>side(true));$('sideclose').addEventListener('click',()=>side(false));$('scrim').addEventListener('click',()=>side(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')side(false)});
+
 /* ---------- start ---------- */
 async function start(){
  try{track=JSON.parse(localStorage.getItem('ugrow_track')||'{}')||{}}catch(e){track={}}
  try{SYNC.pending=JSON.parse(localStorage.getItem('ugrow_pending')||'{}')||{}}catch(e){}
  Object.keys(track).forEach(w=>norm(track[w]));
  $('btx').innerHTML=bestTimes();tick();setInterval(tick,1000);
- let d;try{const r=await fetch('/leads.json');if(!r.ok)throw 0;d=await r.json()}catch(e){$('count').textContent='Could not load the lead list. Check your internet and reload.';return}
+ let d;try{const r=await fetch('/leads.json');if(!r.ok)throw 0;d=await r.json()}catch(e){$('list').innerHTML='<li class="empty">Could not load the lead list. Check your internet and reload the page.</li>';return}
  leads=d;[...new Set(d.map(l=>l.c))].forEach(c=>{const o=document.createElement('option');o.value=o.textContent=c;$('country').appendChild(o)});$('gap').value=String(GAP);$('me').value=ME;applyMe();$('tab-re').textContent='Real estate ('+d.filter(l=>l.g==='re').length+')';$('tab-os').textContent='Other services ('+d.filter(l=>l.g==='os').length+')';
  setTab('re');setPage('out');connect()}
 async function connect(){
