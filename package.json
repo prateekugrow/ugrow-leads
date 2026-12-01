@@ -1,0 +1,6 @@
+{
+  "name": "ugrow-leads",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" }
+}
