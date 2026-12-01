@@ -4,3 +4,5 @@ node_modules
 *.log
 Ugrow_Outreach_and_Followups.html
 .claude/
+
+.vercel

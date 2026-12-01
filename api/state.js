@@ -1,11 +1,17 @@
 // Shared team state for the Ugrow outreach tracker.
-// Storage: Upstash Redis (add it from the Vercel Marketplace; it sets the env vars below).
+// Storage: any Redis connected to the Vercel project. Works with either
+//   REDIS_URL                                   (Vercel Redis / Redis Cloud, normal TCP connection), or
+//   KV_REST_API_URL + KV_REST_API_TOKEN          (Upstash REST; also UPSTASH_REDIS_REST_*).
+// Keys:
 //   ugrow:ver      integer, bumped on every write batch
 //   ugrow:track    hash   leadKey -> JSON record
 //   ugrow:changes  zset   leadKey scored by the version of its last write (used for "what changed since X")
+import { createClient } from 'redis';
 
+const REDIS_URL = process.env.REDIS_URL;
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const CONFIGURED = !!(REDIS_URL || (URL_ && TOKEN));
 const VER = 'ugrow:ver', TRACK = 'ugrow:track', CHANGES = 'ugrow:changes';
 const KEY_RE = /^(\d{6,16}|n\d{1,6})$/;
 const MAX_REC = 8000, MAX_BATCH = 5000;
@@ -19,7 +25,22 @@ for i = 1, #ARGV, 2 do
 end
 return v`;
 
+// TCP client is created once and reused across requests on the same instance.
+let clientP = null;
+function tcpClient() {
+  if (!clientP) {
+    const c = createClient({ url: REDIS_URL, socket: { connectTimeout: 8000, reconnectStrategy: (n) => Math.min(n * 200, 2000) } });
+    c.on('error', (e) => console.error('redis', e.message));
+    clientP = c.connect().then(() => c).catch((e) => { clientP = null; throw e; });
+  }
+  return clientP;
+}
+
 async function redis(cmds) {
+  if (!URL_ || !TOKEN) {
+    const c = await tcpClient();
+    return Promise.all(cmds.map((cmd) => c.sendCommand(cmd.map(String))));
+  }
   const r = await fetch(URL_ + '/pipeline', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' },
@@ -42,7 +63,7 @@ async function readBody(req) {
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (!URL_ || !TOKEN) return res.status(503).json({ error: 'Database not connected. Add Upstash Redis to this Vercel project.' });
+  if (!CONFIGURED) return res.status(503).json({ error: 'Database not connected. Add a Redis database to this Vercel project.' });
   try {
     if (req.method === 'GET') {
       const since = Math.max(0, parseInt(req.query.since, 10) || 0);
