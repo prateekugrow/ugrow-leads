@@ -91,10 +91,12 @@ function info(k){return page==='out'?oinfo(k):finfo(k)}
 function stg(k){return page==='out'?(o=>o==='due'||o==='intro'||o==='introdue'?'act':o)(ost(k)):finfo(k).s}
 function inPage(l){const k=T(l);if(ME&&k.a!==ME)return false;return page==='fu'?k.r==='2':true}
 function filt(){const c=$('country').value,t=$('type').value,hs=$('has').value,fa=$('fa').value,sg=$('stage').value,ct=$('cat').value,gt=$('gt').value,q=$('q').value.trim().toLowerCase();
- return leads.filter(l=>{const k=T(l);if(l.g!==tab||!inPage(l))return false;const s=stg(k);
+ return leads.filter(l=>{const k=T(l);if((l.g!==tab&&!q)||!inPage(l))return false;const s=stg(k);
   if(page==='out'&&!sg&&s==='moved')return false;
   if(gt){const th=their(l);if(!th||!th.good)return false}
-  return (!sg||s===sg)&&(!ct||(ct==='__ind'?l.ind===1:ct==='__gen'?l.ind!==1:l.cat===ct))&&(!c||l.c===c)&&(!t||l.t===t)&&(!hs||l[hs])&&(ME||!fa||(fa==='-'?!k.a:k.a===fa))&&(!q||(l.nm+' '+l.co+' '+l.ci+' '+(k.n||'')).toLowerCase().includes(q))})}
+  return (!sg||s===sg)&&(!ct||(ct==='__ind'?l.ind===1:ct==='__gen'?l.ind!==1:l.cat===ct))&&(!c||l.c===c)&&(!t||l.t===t)&&(!hs||l[hs])&&(ME||!fa||(fa==='-'?!k.a:k.a===fa))&&(!q||hit(l,k,q))})}
+function hit(l,k,q){if([l.nm,l.co,l.ci,l.c,l.cat,l.em,l.ig,l.li,k.n].join(' ').toLowerCase().includes(q.replace(/^@/,'')))return true;
+ const d=q.replace(/\D/g,'');return d.length>=4&&!/[a-z]/.test(q)&&String(l.wa||'').includes(d.replace(/^0+/,''))}
 function opts(list,val,blank){return '<option value="">'+blank+'</option>'+list.map(o=>{const v=Array.isArray(o)?o[0]:o,tx=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(v===val?' selected':'')+'>'+esc(tx)+'</option>'}).join('')}
 function chip(n,label,stage,cls){const on=stage!=null&&$('stage').value===stage;return '<button type="button" class="chip'+(cls?' '+cls:'')+(on?' on':'')+'"'+(stage!=null?' data-stage="'+stage+'"':'')+'><b>'+n+'</b>'+esc(label)+'</button>'}
 function stats(n){const dc=dueCount();
@@ -146,14 +148,14 @@ function row(l){const th=their(l);const k=T(l),o=info(k),has=page==='fu'?(k.f||[
  const z=zone(l),sp=t=>t?'<span>'+esc(t)+'</span>':'';
  return '<li data-wa="'+esc(K(l))+'"><div class="info">'
  +'<div class="head"><div class="nm"><span class="no">'+l.n+'</span>'+esc(l.nm||l.co)+'</div><span class="st '+o.c+'">'+esc(o.t)+'</span></div>'
- +'<div class="sub">'+sp(l.nm?l.co:'')+sp([l.ci,l.c].filter(Boolean).join(', '))+(tab==='os'||page==='fu'?sp(l.cat):'')+sp(l.wa?'+'+l.wa+(l.t&&l.t!=='Mobile'?' ('+l.t+')':''):l.t)+sp(l.em)+(page==='fu'&&!ME&&k.a?sp('Assigned to '+k.a):'')+'</div>'
+ +'<div class="sub">'+sp(l.nm?l.co:'')+sp([l.ci,l.c].filter(Boolean).join(', '))+(l.g==='os'||page==='fu'?sp(l.cat):'')+sp(l.wa?'+'+l.wa+(l.t&&l.t!=='Mobile'?' ('+l.t+')':''):l.t)+sp(l.em)+(page==='fu'&&!ME&&k.a?sp('Assigned to '+k.a):'')+'</div>'
  +'<div class="meta">'+(th?'<span class="tm'+(th.good?' ok':'')+'" data-z="'+esc(z)+'">'+tmHtml(th)+'</span>':'')+'<span class="by" data-at="'+(k.at||'')+'">'+byHtml(k)+'</span>'+(has?'<button type="button" class="undo" data-undo="1">Undo last sent</button>':'')+'</div>'
  +(page==='fu'&&k.mt!=='B'?'<div class="sch">Follow-up days: '+esc(sched(k))+'</div>':'')
  +'<div class="trk">'+ctl+'</div></div>'
  +'<div class="btns">'+wa
- +(l.ig?'<a class="b o" target="_blank" rel="noopener" href="https://www.instagram.com/'+esc(l.ig)+'">Instagram</a>':'<span class="b">Instagram</span>')
- +(l.em?'<a class="b o" href="mailto:'+esc(l.em)+'">Email</a>':'<span class="b">Email</span>')
- +(l.li?'<a class="b o" target="_blank" rel="noopener" href="'+esc(l.li)+'">LinkedIn</a>':'<span class="b">LinkedIn</span>')+'</div></li>'}
+ +(l.ig?'<a class="b o" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/'+esc(encodeURIComponent(l.ig))+'/">Instagram</a>':'<span class="b">Instagram</span>')
+ +(l.em?'<a class="b o" target="_blank" rel="noopener noreferrer" title="Opens a new Gmail message to '+esc(l.em)+'" href="https://mail.google.com/mail/?view=cm&fs=1&to='+esc(encodeURIComponent(l.em))+'">Email</a>':'<span class="b">Email</span>')
+ +(l.li?'<a class="b o" target="_blank" rel="noopener noreferrer" href="'+esc(l.li)+'">LinkedIn</a>':'<span class="b">LinkedIn</span>')+'</div></li>'}
 function render(){SYNC.dirtyRender=false;
  if(page==='fu'){const f=leads.filter(l=>{const k=T(l);return k.r==='2'&&(!ME||k.a===ME)}).map(l=>({l:l,o:finfo(T(l))}));
   const sec=[['due',VIEW?'To send on '+wd(VIEW)+' '+nice(VIEW):'Send today'],['nb','Coming up'],['bk','Meeting booked'],['closed','Closed, no meeting']];let html='';
