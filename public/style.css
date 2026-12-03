@@ -103,7 +103,7 @@ a.b.o:hover{border-color:var(--ink)}
 .b.wa{grid-column:1/-1;padding:11px 8px;font-size:14px}
 a.b.wa{background:var(--wa);border-color:var(--wa);color:var(--wa-ink)}
 a.b.wa:hover{filter:brightness(1.08)}
-a.b.wa.sent{background:transparent;border:1px dashed var(--line);color:var(--mut)}
+a.b.wa.sent{background:var(--card);border:1px solid var(--wa);color:var(--wa)}
 .more{display:block;margin:18px auto 0;padding:10px 20px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
 
 /* toast */

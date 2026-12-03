@@ -29,7 +29,15 @@ function first(l){let n=String(l.nm||'').replace(/^(dr|mr|mrs|ms)\.?\s+/i,'').tr
 function fill(key,l){const nm=first(l);if(key==='m1'&&!nm)return '';const seg=String(l.co||'').split(/\s+[-–|:]\s+|\s*\|\s*|,\s*/).map(x=>x.trim()).filter(Boolean);let biz=seg[0]||'';if(seg.length>1&&l.nm&&biz.toLowerCase().indexOf(String(l.nm).toLowerCase().split(' ')[0])===0)biz=seg[1];if(biz.length>45)biz='your business';
  const who=ME||T(l).a||'Prateek';
  return (TPL[key]||'').replace(/\{name\}/g,nm||'there').replace(/\{business\}/g,biz||'your business').replace(/\{me\}/g,who).replace(/\s+/g,' ').trim()}
-function link(l,key){const t=key?fill(key,l):'';return 'https://wa.me/'+l.wa+(t?'?text='+encodeURIComponent(t):'')}
+/* Each app opens in ONE reused tab. WhatsApp Web allows only one open tab, and a new tab per click
+   shows "WhatsApp is open in another window". Reusing the tab avoids that. */
+const MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+let WAMODE='';try{WAMODE=localStorage.getItem('ugrow_wamode')||''}catch(e){}
+if(WAMODE!=='web'&&WAMODE!=='app')WAMODE=MOBILE?'app':'web';
+const TGT={wa:'ugrow_whatsapp',ig:'ugrow_instagram',li:'ugrow_linkedin',em:'ugrow_email'};
+function link(l,key){const t=key?fill(key,l):'';
+ if(WAMODE==='web')return 'https://web.whatsapp.com/send?phone='+l.wa+(t?'&text='+encodeURIComponent(t):'');
+ return 'https://wa.me/'+l.wa+(t?'?text='+encodeURIComponent(t):'')}
 
 /* ---------- live sync with the shared database ---------- */
 const SYNC={online:false,ver:0,pending:{},inflight:{},lw:{},timer:null,lastOk:0,skew:0,started:false,dirtyRender:false,failCount:0};
@@ -73,8 +81,8 @@ function oinfo(k){const m=k.m||[],i=k.i||[],s=ost(k);
  if(s==='introdue')return {c:'act',t:'Intro reminder due',b:'Send intro reminder',key:'intro2',arr:'i'};
  if(s==='moved')return {c:'replied',t:'Interested. Moved to Follow-ups page',b:'WhatsApp',key:'',arr:''};
  if(s==='closed')return {c:'closed',t:k.r==='1'?'No reply after intro':'No reply after '+m.length+' messages',b:'WhatsApp',key:'',arr:'',fade:1};
- if(k.r==='1')return {c:'',t:(i.length===1?'Intro sent ':'Intro reminder sent ')+nice(i[i.length-1])+(i.length<2?' · reminder due '+nice(addDays(i[i.length-1],GAP)):' · last one'),b:'Sent',key:'',arr:'',fade:1};
- return {c:'',t:'Message '+m.length+' sent '+nice(m[m.length-1])+(m.length<3?' · next due '+nice(addDays(m[m.length-1],GAP)):' · last one'),b:'Sent',key:'',arr:'',fade:1}}
+ if(k.r==='1')return {c:'',t:(i.length===1?'Intro sent ':'Intro reminder sent ')+nice(i[i.length-1])+(i.length<2?' · reminder due '+nice(addDays(i[i.length-1],GAP)):' · last one'),b:'Open chat',key:'',arr:'',fade:1};
+ return {c:'',t:'Message '+m.length+' sent '+nice(m[m.length-1])+(m.length<3?' · next due '+nice(addDays(m[m.length-1],GAP)):' · last one'),b:'Open chat',key:'',arr:'',fade:1}}
 /* follow-up stage */
 const PRE=[3,7,11,15];
 let VIEW='';function vday(){return VIEW||today()}
@@ -83,7 +91,7 @@ function finfo(k,tt){const t=tt||vday(),f=k.f||[],base=k.d2||today();
  if(f.length>=4)return {s:'closed',c:'closed',t:'4 of 4 follow-ups sent, no meeting. Closed',b:'WhatsApp',key:'',arr:'',fade:1,due:'9999'};
  const due=addDays(base,PRE[f.length]);
  if(t>=due)return {s:'due',c:'act',t:'Follow-up '+(f.length+1)+' of 4: '+(VIEW&&!tt?'due '+wd(t)+' '+nice(t):'send today')+(t>due?' (was due '+nice(due)+')':''),b:'Send follow-up '+(f.length+1),key:'f'+(f.length+1),arr:'f',due:due};
- return {s:'nb',c:'',t:'Next: follow-up '+(f.length+1)+' of 4 on '+wd(due)+' '+nice(due),b:f.length?'Sent':'WhatsApp',key:'',arr:'',fade:f.length?1:0,due:due}}
+ return {s:'nb',c:'',t:'Next: follow-up '+(f.length+1)+' of 4 on '+wd(due)+' '+nice(due),b:f.length?'Open chat':'WhatsApp',key:'',arr:'',fade:f.length?1:0,due:due}}
 function wd(s){return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(s+'T00:00:00').getDay()]}
 function sched(k){const f=k.f||[],base=k.d2||today();return PRE.map((d,i)=>{const dt=addDays(base,d);return (i+1)+') '+wd(dt)+' '+nice(dt)+(i<f.length?' ✓':'')}).join(' · ')}
 function dueCount(){return leads.filter(l=>{const k=T(l);return k.r==='2'&&(!ME||k.a===ME)&&finfo(k,today()).s==='due'}).length}
@@ -141,7 +149,7 @@ function tmHtml(th){return 'Their time '+esc(th.txt)+(th.good?', good time to me
 function byHtml(k){return k.at?'Updated '+ago(k.at)+(k.by?' by '+esc(k.by):''):''}
 
 function row(l){const th=their(l);const k=T(l),o=info(k),has=page==='fu'?(k.f||[]).length>0&&k.mt!=='B':((k.m||[]).length+(k.i||[]).length)>0;
- const wa=l.wa?'<a class="b wa'+(o.fade?' sent':'')+'" target="_blank" rel="noopener" data-arr="'+(page==='fu'&&VIEW?'':o.arr)+'" href="'+esc(link(l,o.key))+'">'+esc(o.b)+'</a>':'<span class="b wa">No WhatsApp</span>';
+ const wa=l.wa?'<a class="b wa'+(o.fade?' sent':'')+'" target="'+TGT.wa+'" data-arr="'+(page==='fu'&&VIEW?'':o.arr)+'" href="'+esc(link(l,o.key))+'">'+esc(o.b)+'</a>':'<span class="b wa">No WhatsApp</span>';
  const ctl=page==='out'
   ?asg(k)+'<select data-k="r" aria-label="Reply">'+opts([['1','1st reply (to name)'],['2','2nd reply (interested)']],k.r,'No reply yet')+'</select><input data-k="n" type="text" placeholder="Notes" aria-label="Notes" value="'+esc(k.n)+'">'
   :'<select data-k="mt" aria-label="Meeting">'+opts([['B','Meeting booked'],['O','Back to outreach']],k.mt,'Meeting not booked')+'</select><input data-k="n" type="text" placeholder="Notes" aria-label="Notes" value="'+esc(k.n)+'">';
@@ -153,9 +161,9 @@ function row(l){const th=their(l);const k=T(l),o=info(k),has=page==='fu'?(k.f||[
  +(page==='fu'&&k.mt!=='B'?'<div class="sch">Follow-up days: '+esc(sched(k))+'</div>':'')
  +'<div class="trk">'+ctl+'</div></div>'
  +'<div class="btns">'+wa
- +(l.ig?'<a class="b o" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/'+esc(encodeURIComponent(l.ig))+'/">Instagram</a>':'<span class="b">Instagram</span>')
- +(l.em?'<a class="b o" target="_blank" rel="noopener noreferrer" title="Opens a new Gmail message to '+esc(l.em)+'" href="https://mail.google.com/mail/?view=cm&fs=1&to='+esc(encodeURIComponent(l.em))+'">Email</a>':'<span class="b">Email</span>')
- +(l.li?'<a class="b o" target="_blank" rel="noopener noreferrer" href="'+esc(l.li)+'">LinkedIn</a>':'<span class="b">LinkedIn</span>')+'</div></li>'}
+ +(l.ig?'<a class="b o" target="'+TGT.ig+'" href="https://www.instagram.com/'+esc(encodeURIComponent(l.ig))+'/">Instagram</a>':'<span class="b">Instagram</span>')
+ +(l.em?'<a class="b o" target="'+TGT.em+'" title="Opens a new Gmail message to '+esc(l.em)+'" href="https://mail.google.com/mail/?view=cm&fs=1&to='+esc(encodeURIComponent(l.em))+'">Email</a>':'<span class="b">Email</span>')
+ +(l.li?'<a class="b o" target="'+TGT.li+'" href="'+esc(l.li)+'">LinkedIn</a>':'<span class="b">LinkedIn</span>')+'</div></li>'}
 function render(){SYNC.dirtyRender=false;
  if(page==='fu'){const f=leads.filter(l=>{const k=T(l);return k.r==='2'&&(!ME||k.a===ME)}).map(l=>({l:l,o:finfo(T(l))}));
   const sec=[['due',VIEW?'To send on '+wd(VIEW)+' '+nice(VIEW):'Send today'],['nb','Coming up'],['bk','Meeting booked'],['closed','Closed, no meeting']];let html='';
@@ -236,6 +244,7 @@ function tick(){const now=new Date();
   if(today()!==lastDay){lastDay=today();if(!VIEW)$('fdate').value=today();softRender()}else if($('gt').value)softRender()}}}
 
 /* ---------- layout wiring ---------- */
+$('wamode').value=WAMODE;$('wamode').addEventListener('change',()=>{WAMODE=$('wamode').value;try{localStorage.setItem('ugrow_wamode',WAMODE)}catch(e){}render();say(WAMODE==='web'?'WhatsApp will open in one WhatsApp Web tab.':'WhatsApp will open in the WhatsApp app.')});
 $('count').addEventListener('click',e=>{const c=e.target.closest('.chip[data-stage]');if(!c||page!=='out')return;const v=c.dataset.stage;$('stage').value=$('stage').value===v?'':v;shown=100;render()});
 $('clearf').addEventListener('click',()=>{['stage','cat','country','type','has','gt','fa'].forEach(i=>{$(i).value=''});$('q').value='';shown=100;render()});
 function side(open){document.body.classList.toggle('open',open)}
