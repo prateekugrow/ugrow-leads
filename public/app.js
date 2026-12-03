@@ -148,6 +148,13 @@ function bestTimes(){const my=-new Date().getTimezoneOffset();const rows=[['UAE'
 function tmHtml(th){return 'Their time '+esc(th.txt)+(th.good?', good time to message':', outside good hours')}
 function byHtml(k){return k.at?'Updated '+ago(k.at)+(k.by?' by '+esc(k.by):''):''}
 
+/* When a lead has no Instagram / LinkedIn / email saved, the button searches for it instead. */
+function findBtn(l,kind){const who=[l.nm,String(l.co||'').replace(/\s*L\.?L\.?C.*$/i,''),l.ci||l.c].filter(Boolean).join(' ');
+ const u=kind==='li'?'https://www.linkedin.com/search/results/all/?keywords='+encodeURIComponent([l.nm,String(l.co||'').replace(/\s*L\.?L\.?C.*$/i,'')].filter(Boolean).join(' '))
+  :kind==='ig'?'https://www.google.com/search?q='+encodeURIComponent('site:instagram.com '+who)
+  :'https://www.google.com/search?q='+encodeURIComponent(who+' email');
+ const lab={ig:'Instagram',li:'LinkedIn',em:'Email'}[kind];
+ return '<a class="b o find" target="'+TGT[kind]+'" title="Not saved for this lead. Click to search for their '+lab+'." href="'+esc(u)+'">'+lab+' ?</a>'}
 function row(l){const th=their(l);const k=T(l),o=info(k),has=page==='fu'?(k.f||[]).length>0&&k.mt!=='B':((k.m||[]).length+(k.i||[]).length)>0;
  const wa=l.wa?'<a class="b wa'+(o.fade?' sent':'')+'" target="'+TGT.wa+'" data-arr="'+(page==='fu'&&VIEW?'':o.arr)+'" href="'+esc(link(l,o.key))+'">'+esc(o.b)+'</a>':'<span class="b wa">No WhatsApp</span>';
  const ctl=page==='out'
@@ -161,9 +168,9 @@ function row(l){const th=their(l);const k=T(l),o=info(k),has=page==='fu'?(k.f||[
  +(page==='fu'&&k.mt!=='B'?'<div class="sch">Follow-up days: '+esc(sched(k))+'</div>':'')
  +'<div class="trk">'+ctl+'</div></div>'
  +'<div class="btns">'+wa
- +(l.ig?'<a class="b o" target="'+TGT.ig+'" href="https://www.instagram.com/'+esc(encodeURIComponent(l.ig))+'/">Instagram</a>':'<span class="b">Instagram</span>')
- +(l.em?'<a class="b o" target="'+TGT.em+'" title="Opens a new Gmail message to '+esc(l.em)+'" href="https://mail.google.com/mail/?view=cm&fs=1&to='+esc(encodeURIComponent(l.em))+'">Email</a>':'<span class="b">Email</span>')
- +(l.li?'<a class="b o" target="'+TGT.li+'" href="'+esc(l.li)+'">LinkedIn</a>':'<span class="b">LinkedIn</span>')+'</div></li>'}
+ +(l.ig?'<a class="b o" target="'+TGT.ig+'" href="https://www.instagram.com/'+esc(encodeURIComponent(l.ig))+'/">Instagram</a>':findBtn(l,'ig'))
+ +(l.em?'<a class="b o" target="'+TGT.em+'" title="Opens a new Gmail message to '+esc(l.em)+'" href="https://mail.google.com/mail/?view=cm&fs=1&to='+esc(encodeURIComponent(l.em))+'">Email</a>':findBtn(l,'em'))
+ +(l.li?'<a class="b o" target="'+TGT.li+'" href="'+esc(l.li)+'">LinkedIn</a>':findBtn(l,'li'))+'</div></li>'}
 function render(){SYNC.dirtyRender=false;
  if(page==='fu'){const f=leads.filter(l=>{const k=T(l);return k.r==='2'&&(!ME||k.a===ME)}).map(l=>({l:l,o:finfo(T(l))}));
   const sec=[['due',VIEW?'To send on '+wd(VIEW)+' '+nice(VIEW):'Send today'],['nb','Coming up'],['bk','Meeting booked'],['closed','Closed, no meeting']];let html='';

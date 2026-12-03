@@ -130,3 +130,4 @@ a.b.wa.sent{background:var(--card);border:1px solid var(--wa);color:var(--wa)}
 }
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
 [hidden]{display:none!important}
+a.b.find{border-style:dashed;color:var(--mut);font-weight:600}a.b.find:hover{color:var(--ink);border-color:var(--ink)}
